@@ -9,6 +9,7 @@
 - [Installation](#installation)
 - [Troubleshooting](#troubleshooting)
 - [Wireless Networking](#wireless-networking)
+- [More notes](#more-notes)
 
 
 ### About this device
@@ -178,6 +179,12 @@ to run a decent CRUX-ARM version on this device.
 My solution to keep alive this device is to use CRUX-ARM 3.2 + my own port overlay
 where contribute recent ports whenever be possible.
 
+### Unbrick
+
+If the device does not boot anymore, Kirbian provides an SD card image that
+restores the bootloader:
+[UnBrick_Airis_Kira_N7000.zip](https://master.dl.sourceforge.net/project/kirbian/Airis%20Kira%20N7000%20-%20Android/UnBrick_Airis_Kira_N7000.zip).
+
 
 ## Wireless Networking
 
@@ -207,3 +214,12 @@ The original file in sourceforge was renamed to expat-2.2.0-RENAMED-VULNERABLE-P
 
 Source url for wpa_supplicant also changed to: https://w1.fi/releases/wpa_supplicant-2.6.tar.gz
 
+
+## More notes
+
+- [ROOTFS.md](ROOTFS.md): building an ARMv6 CRUX 3.8 rootfs on glibc 2.22 with the [imapx200-arm](https://github.com/sepen/crux-ports-imapx200-arm) overlay, udev 175, Go for ARMv6.
+- [KERNEL.md](KERNEL.md): attempts to build a kernel for this device with a modern toolchain.
+- [AUDIO.md](AUDIO.md): volume control for the ES8328 codec (I2C or softvol).
+- [DESKTOP.md](DESKTOP.md): keyboard remap (console and Xorg), black screen after the screensaver.
+- [SYSTEM.md](SYSTEM.md): swap on the SD card, syslogd CPU usage.
+- [HARDWARE.md](HARDWARE.md): raw dmesg, cpuinfo, lshw and /dev captured on Kirbian and CRUX.
