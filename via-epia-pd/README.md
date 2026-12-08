@@ -1,6 +1,13 @@
 # CRUX on VIA Epia PD
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/via-epia-pd/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
+- [Ports](#ports)
 
 
 ### About this device
@@ -73,7 +80,7 @@ $ scx run /dev/sda2
 
 Copy kernel config file [config-2.6.35.7](boot/config-2.6.35.7)
 ```
-# wget https://raw.githubusercontent/sepen/crux-on-devices/master/via-epia-pd/boot/config-2.6.35.7
+# wget https://raw.githubusercontent.com/sepen/crux-on-devices/main/via-epia-pd/boot/config-2.6.35.7
 # mv config-2.6.36.7 /usr/src/linux-2.6.35.7/.config
 ```
 
