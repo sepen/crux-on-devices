@@ -1,6 +1,14 @@
 # CRUX on Airis Kira N7000
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/airis-kira-n7000/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
+- [Troubleshooting](#troubleshooting)
+- [Wireless Networking](#wireless-networking)
 
 
 ### About this device
@@ -22,7 +30,7 @@ skip the kernel build process for now (I'll detail that in a separated document)
 
 ### Specification
 
-* Processor VIA C7-M
+* Processor InfoTM IMAPX200 (ARM1136JF-S)
 * Bios 1MB Flash ROM
 * Chipset VIA VX800U
 * Main Memory DDR2 256MB/512MB/1GB (depends on model)
@@ -130,11 +138,11 @@ $ sudo vim /mnt/etc/rc.d/net
 Finally we need to do some tricks. Since we are using a third-party kernel.
 
 The kernel lacks support for devtmpfs (CONFIG_DEVTMPFS=y) so I need a trick to run udev.
-* Replace `/sbin/start_udev` with this file: [start_udev](https://raw.githubusercontent.com/sepen/crux-on-devices/master/airis-kira-n7000/sbin/start_udev)
+* Replace `/sbin/start_udev` with this file: [start_udev](./sbin/start_udev)
 * Download and copy these udev rules to `/etc/udev/rules.d`:
-  * [40-scratch.rules](https://raw.githubusercontent.com/sepen/crux-on-devices/master/airis-kira-n7000/etc/udev/rules.d/40-scratch.rules)
-  * [70-persistent-net.rules](https://raw.githubusercontent.com/sepen/crux-on-devices/master/airis-kira-n7000/etc/udev/rules.d/70-persistent-net.rules)
-  * [99-input.rules](https://raw.githubusercontent.com/sepen/crux-on-devices/master/airis-kira-n7000/etc/udev/rules.d/99-input.rules)
+  * [40-scratch.rules](./etc/udev/rules.d/40-scratch.rules)
+  * [70-persistent-net.rules](./etc/udev/rules.d/70-persistent-net.rules)
+  * [99-input.rules](./etc/udev/rules.d/99-input.rules)
 
 
 Umount the root partition and the SD card is now ready!
@@ -143,7 +151,7 @@ $ sudo umount /mnt
 ```
 
 
-## Troubleshoting
+## Troubleshooting
 
 I have tried to get CRUX-ARM 3.6 running on this device and failed.
 I have also tried 3.5, 3.4 and 3.2 but the problem was the same: `FATAL: kernel too old`
