@@ -163,10 +163,22 @@ Use the **modesetting** DDX with **Glamor** acceleration (see [GPU](#gpu) above)
 
 ### GPU
 
-Tiger Lake Iris Xe needs a recent **Mesa** stack with the **iris** Gallium driver. Install the port and copy the Xorg snippet from this repo:
+Tiger Lake Iris Xe needs a recent **Mesa** stack with the **iris** Gallium driver. The stock `xorg/mesa` port only builds `iris` (and `crocus`) when `mesa-libclc` is installed, so use the [`mesa`](https://github.com/sepen/crux-ports-sepen/tree/main/mesa) port from the [sepen](https://github.com/sepen/crux-ports-sepen) overlay instead. It is the same Pkgfile as `xorg/mesa`, with `iris` always added to the Gallium drivers:
+
+```diff
+-        -D gallium-drivers=${PKGMK_MESA_GALLIUM}nouveau,r300,r600,radeonsi,svga,virgl,i915 \
++        -D gallium-drivers=${PKGMK_MESA_GALLIUM}nouveau,r300,r600,radeonsi,svga,virgl,i915,iris \
+```
+
+Add the overlay, put `sepen` before `xorg` in `/etc/prt-get.conf` so its `mesa` wins, build it, and copy the Xorg snippet from this repo:
 
 ```shell
-$ sudo prt-get depinst mesa-iris
+$ sudo wget -P /etc/ports https://raw.githubusercontent.com/sepen/crux-ports-sepen/main/sepen.httpup
+$ sudo ports -u sepen
+$ sudo sed -i '/^prtdir \/usr\/ports\/xorg/i prtdir /usr/ports/sepen' /etc/prt-get.conf
+$ prt-get path mesa
+/usr/ports/sepen/mesa
+$ sudo prt-get depinst mesa || sudo prt-get update -fr mesa
 $ sudo mkdir -p /etc/X11/xorg.conf.d
 $ sudo cp etc/X11/xorg.conf.d/20-intel.conf /etc/X11/xorg.conf.d/
 ```
@@ -200,7 +212,7 @@ $ pkginfo -o iris_dri.so
 Steps that fixed this on the ZenBook:
 
 1. Install **`libva-intel-driver`** from [contrib](https://crux.nu/portstree/index.html?a=contrib&q=libva-intel-driver) for VA-API / legacy DRI paths.
-2. **Rebuild `opt/mesa`** so `/usr/lib/dri/iris_dri.so` (and related blobs) are present:
+2. **Rebuild `mesa` from the sepen overlay** (see [GPU](#gpu)) so `/usr/lib/dri/iris_dri.so` (and related blobs) are present:
 
 ```shell
 $ sudo prt-get update -fr mesa
