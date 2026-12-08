@@ -1,6 +1,11 @@
 # CRUX on Toshiba Satellite 230CX
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/toshiba-satellite-230cx/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
 
 
 ### About this device
