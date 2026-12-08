@@ -1,6 +1,7 @@
 # CRUX on RaspberryPi 3B+
 
-<img src="https://raw.githubusercontent.com/sepen/crux-on-devices/master/raspberrypi-3b/this-device.jpg" width="400" />
+<img src="this-device.jpg" width="400" />
+
 
 ## Table of contents
 - [About this device](#about-this-device)
