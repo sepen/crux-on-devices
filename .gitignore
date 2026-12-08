@@ -1,0 +1,8 @@
+# Large local files: firmware backups, disk images, source tarballs
+a5x-max-tvbox/android-firmware-backup/
+*.img
+*.img.xz
+*.img.gz
+*.tar.xz
+*.tar.gz
+.DS_Store
