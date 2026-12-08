@@ -1,6 +1,14 @@
 # CRUX on Acer Aspire One ZG5
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/acer-aspire-one/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
+- [Ports](#ports)
+- [Desktop](#desktop)
 
 
 ### About this device
@@ -62,7 +70,7 @@ Uncompress and prepare kernel sources
 
 Copy kernel config file [config-4.19.112](boot/config-4.19.112)
 ```
-# wget https://raw.githubusercontent/sepen/crux-on-devices/master/acer-aspire-one/boot/config-4.19.112
+# wget https://raw.githubusercontent.com/sepen/crux-on-devices/main/acer-aspire-one/boot/config-4.19.112
 # mv config-4.19.112 /usr/src/linux-4.19.112/.config
 ```
 
@@ -129,7 +137,7 @@ Optionally add my repository.
 
 ## Desktop
 
-![screenshot](https://raw.githubusercontent.com/sepen/crux-on-devices/master/acer-aspire-one/screenshot.png)
+![screenshot](screenshot.png)
 
 ### Xorg
 
