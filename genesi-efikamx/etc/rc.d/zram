@@ -1,0 +1,95 @@
+#!/bin/sh
+#
+# /etc/rc.d/zram - zram swap for EfikaMX (kernel 3.2.x)
+#
+# Hardware:
+#   - EfikaMX
+#   - ARMv7 single-core CPU
+#   - 512 MB RAM
+#   - Slow internal ATA flash
+#
+# Kernel notes:
+#   - Kernel 3.2.x
+#   - zram is in drivers/staging
+#   - Limited sysfs interface
+#   - No compression statistics available
+#   - Compression algorithm is fixed (lzo)
+#
+# Purpose:
+#   Provide fast, compressed swap in RAM to reduce OOM conditions
+#   and avoid using very slow disk-based swap.
+#
+
+ZRAM_DEVICES=1
+ZRAM_SIZE=$((256 * 1024 * 1024))   # 256 MB total zram
+
+case "$1" in
+    start)
+        echo "Starting zram swap for EfikaMX (kernel 3.2.x)..."
+
+        #
+        # VM tuning for low-memory systems
+        #
+        # swappiness=100
+        #   Encourage the kernel to swap early.
+        #   This is safe because zram is fast (RAM-based).
+        #
+        # vfs_cache_pressure=50
+        #   Keep inode and dentry caches longer.
+        #   Useful for source trees and /usr/ports.
+        #
+        echo 100 > /proc/sys/vm/swappiness
+        echo 50  > /proc/sys/vm/vfs_cache_pressure
+
+        #
+        # Load zram module
+        # In kernel 3.2, zram lives in staging and exposes
+        # only a minimal configuration interface.
+        #
+        modprobe zram num_devices=$ZRAM_DEVICES
+
+        DEV=/dev/zram0
+
+        # Wait briefly for the block device to appear
+        [ ! -b "$DEV" ] && sleep 0.2
+
+        #
+        # Configure zram size
+        # Compression algorithm cannot be selected in 3.2;
+        # lzo is used internally by default.
+        #
+        echo $ZRAM_SIZE > /sys/block/zram0/disksize
+
+        #
+        # Initialize swap area and enable it
+        # High priority ensures zram is used before any disk swap.
+        #
+        mkswap $DEV >/dev/null 2>&1
+        swapon --priority 100 $DEV
+
+        echo "zram enabled: 1 device, 256 MB"
+        echo "vm.swappiness=100, vm.vfs_cache_pressure=50"
+        ;;
+
+    stop)
+        echo "Stopping zram swap..."
+
+        #
+        # Disable swap and unload module
+        #
+        swapoff /dev/zram0 >/dev/null 2>&1
+        rmmod zram
+
+        echo "zram stopped."
+        ;;
+
+    restart)
+        $0 stop
+        sleep 1
+        $0 start
+        ;;
+
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        ;;
+esac
