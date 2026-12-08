@@ -3,6 +3,15 @@
 <img src="this-device.png" width="400" />
 
 
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
+- [Sensors (applesmc)](#sensors-applesmc)
+- [Ports](#ports)
+- [Desktop](#desktop)
+
+
 ### About this device
 
 In May 2022 I bought this machine on the second-hand market for 45 euros. It came with a common fault on these models: nothing on screen. When the iMac sits upright for years, the original GPU tends to desolder; reballing fixes it for a while but the problem often returns.
@@ -76,7 +85,7 @@ Uncompress and prepare kernel sources
 
 Copy kernel config file [config-6.12.23](boot/config-6.12.23)
 ```
-# wget https://raw.githubusercontent.com/sepen/crux-on-devices/master/imac20/boot/config-6.12.23
+# wget https://raw.githubusercontent.com/sepen/crux-on-devices/main/imac20/boot/config-6.12.23
 # mv config-6.12.23 /usr/src/linux-6.12.23/.config
 ```
 
