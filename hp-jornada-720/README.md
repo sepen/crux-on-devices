@@ -1,6 +1,12 @@
 # CRUX on HP Jornada 720
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/hp-jornada-720/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
 
 
 ### About this device
