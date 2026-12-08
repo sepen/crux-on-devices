@@ -1,6 +1,11 @@
 # CRUX on Intel NUC8i3BEH
 
-<img src="https://raw.githubusercontent.com/sepen/crux-on-devices/master/intel-nuc8i3beh/this-device.jpg" height="400" />
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specifications](#specifications)
 
 
 ### About this device
