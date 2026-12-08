@@ -1,6 +1,13 @@
 # CRUX on Odroid XU4
 
-![this-device](https://raw.githubusercontent.com/sepen/crux-on-devices/master/odroid-xu4/this-device.jpg)
+<img src="this-device.jpg" width="400" />
+
+
+## Table of contents
+- [About this device](#about-this-device)
+- [Specification](#specification)
+- [Installation](#installation)
+- [CPU frequency governor](#cpu-frequency-governor)
 
 
 ### About this device
