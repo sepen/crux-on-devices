@@ -14,9 +14,9 @@
 
 ### About this device
 
-In May 2022 I bought this machine on the second-hand market for 45 euros. It came with a common fault on these models: nothing on screen. When the iMac sits upright for years, the original GPU tends to desolder; reballing fixes it for a while but the problem often returns.
+In May 2022 I bought this machine on the second-hand market for 45 euros. It came with a common fault on these models: the screen only showed artifacts because of a damaged graphics card. When the iMac sits upright for years, the original GPU tends to desolder; reballing fixes it for a while but the problem often returns.
 
-I replaced the graphics card with an **ATI Radeon HD 2600** with 256 MB of RAM (about 25 euros) and it worked straight away. I also swapped the original disk for a **500 GB SSD** and maxed out the RAM at **4 GB SODIMM**.
+I replaced the graphics card with an **ATI Radeon HD 2600** with 256 MB of RAM (about 25 euros) and it worked straight away. I also swapped the original disk for a **500 GB SSD** and upgraded the RAM to **4 GB** (the board takes up to 6 GB).
 
 The native option is **macOS El Capitan** — performance is still acceptable, but much of the stack is obsolete and no longer updated, so it was time to try **CRUX**. The machine now **dual-boots macOS and CRUX 3.8**.
 
@@ -25,15 +25,15 @@ The native option is **macOS El Capitan** — performance is still acceptable, b
 
 iMac 20" (Early 2008, model A1224 / iMac8,1 — EMC 2133 / 2210)
 
-* **Processor:** Intel Core 2 Duo E8335 @ 2.66 GHz (2 cores, 2 threads), 6 MB L3
+* **Processor:** Intel Core 2 Duo E8335 @ 2.66 GHz (2 cores, 2 threads), 6 MB L2
 * **Chipset:** Intel Mobile PM965/GM965 (ICH8M)
-* **Memory:** 4 GB DDR2 SO-DIMM
-* **Graphics:** AMD/ATI Mobility Radeon HD 2600 XT/2700 (RV630), 256 MB (`radeon`)
-* **Display:** Built-in 20" LCD, 1680×1050 @ 60 Hz
-* **Storage:** Samsung SSD 860 500 GB (SATA AHCI, `ahci`)
+* **Memory:** 4 GB DDR2-667 SO-DIMM (2 slots, up to 6 GB)
+* **Graphics:** AMD/ATI Mobility Radeon HD 2600 XT/2700 (RV630), 256 MB (`radeon`); factory options were HD 2400 XT 128 MB or HD 2600 Pro 256 MB
+* **Display:** Built-in 20" glossy LCD, 1680×1050 @ 60 Hz
+* **Storage:** Samsung SSD 860 500 GB (SATA AHCI, `ahci`), replacing the original 250–320 GB SATA HDD
 * **Optical:** 8× SuperDrive (DVD±RW DL)
 * **Ethernet:** Marvell 88E8058 Gigabit (`sky2`)
-* **Wi-Fi:** Broadcom BCM4321 (`b43-pci-bridge` / `ssb`)
+* **Wi-Fi:** Broadcom BCM4321, 802.11 a/b/g/n (`b43-pci-bridge` / `ssb`)
 * **Audio:** Intel HD Audio ICH8 (`snd_hda_intel`)
 * **FireWire:** LSI FW643 1394b (`firewire_ohci`)
 * **USB:** Intel ICH8 UHCI/EHCI (`uhci_hcd`, `ehci-pci`)
@@ -171,7 +171,7 @@ Verify on a running system:
 $ zgrep -E 'CONFIG_HWMON=|CONFIG_I2C_CHARDEV=' /proc/config.gz
 ```
 
-[config-6.12.23](boot/config-6.12.23) ships with `CONFIG_HWMON=y`; enable `CONFIG_I2C_CHARDEV` if you rebuild the kernel before relying on `sensors-detect`.
+[config-6.12.23](boot/config-6.12.23) ships with `CONFIG_HWMON=y` and `CONFIG_I2C_CHARDEV=m`; run `sudo modprobe i2c-dev` before `sensors-detect` if the module is not loaded.
 
 ```shell
 $ sudo prt-get depinst lm_sensors
