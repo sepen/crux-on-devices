@@ -116,6 +116,27 @@ Explanation command by command:
   ```
 
 
+## Boot by hand
+
+Without `boot.scr`, load the kernel from the first partition of the SSD and choose the root device in `bootargs`.
+
+Root on the SSD:
+```
+U-Boot# ide reset
+U-Boot# ext2load ide 0:1 ${kerneladdr} uImage
+U-Boot# setenv bootargs console=tty1 console=ttymxc0,115200 root=/dev/sda2 rootwait rw earlyprintk
+U-Boot# bootm ${kerneladdr}
+```
+
+Root on the SD card:
+```
+U-Boot# ide reset
+U-Boot# ext2load ide 0:1 ${kerneladdr} uImage
+U-Boot# setenv bootargs console=tty1 console=ttymxc0,115200 root=/dev/mmcblk0p1 rootwait rw earlyprintk
+U-Boot# bootm ${kerneladdr}
+```
+
+
 ## Environment Variables
 
 `U-Boot` uses some environment variables to store `kerneladdr`, `scriptaddr`, `bootcmd`, `loadcmd`, etc.
