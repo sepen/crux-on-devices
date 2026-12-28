@@ -28,6 +28,8 @@ This device was a donation from Genesi to CRUX-ARM.
 - RAM: 512 MB
 - Storage: SanDisk pSSD-P2 8 GB on the PATA bus (`pata_imx`, `/dev/sda`), SD card slot (`sdhci-esdhc-imx51`, `/dev/mmcblk0`)
 - Ethernet: 10/100 Mbps, ASIX AX88772 connected over USB (`asix`)
+- WiFi: 802.11n, Ralink `13d3:3273` connected over USB (`rt2800usb`)
+- Video: HDMI, SII9022 transmitter (`imx-drm`, `siihdmi`)
 - PMIC / RTC: MC13892
 - Bootloader: U-Boot 2009.01-2.0.6-efikamx in SPI NOR flash
 - Serial console: `ttymxc0`, 115200 8N1
@@ -89,6 +91,40 @@ Add a getty on the serial port to `/etc/inittab`:
 s0:12345:respawn:/sbin/agetty 115200 ttymxc0 vt100
 ```
 
+### Network interface name
+
+Since eudev 3.2.15, USB network cards are renamed after their MAC address, so `eth0` becomes `enx...` and `/etc/rc.d/net` can't find it. Disable the rule to keep `eth0`:
+
+```shell
+$ sudo ln -s /dev/null /etc/udev/rules.d/80-net-name-slot.rules
+```
+
+### WiFi firmware
+
+The WiFi card needs `rt2870.bin`, from the `linux-firmware` port. The 3.2 kernel asks udev to load it, but eudev no longer does that. [50-firmware.rules](etc/udev/rules.d/50-firmware.rules) and [firmware.sh](lib/udev/firmware.sh) load it instead:
+
+```shell
+$ sudo install -D -m 644 etc/udev/rules.d/50-firmware.rules /etc/udev/rules.d/50-firmware.rules
+$ sudo install -D -m 755 lib/udev/firmware.sh /lib/udev/firmware.sh
+$ sudo udevadm control --reload
+```
+
+### WiFi connection
+
+Install `wpa_supplicant`, and `dhcpcd` from the [overlay](#ports). Then save the network, typing the passphrase when it waits for it:
+
+```shell
+$ sudo -v && wpa_passphrase "SSID" | grep -v "#psk" | sudo tee -a /etc/wpa_supplicant.conf > /dev/null
+```
+
+Set `DEV=wlan0` in `/etc/rc.d/wpa_supplicant`, because it only looks for `wlp...` names. To keep `dhcpcd` away from the cable, add this to `/etc/dhcpcd/dhcpcd.conf`:
+
+```
+allowinterfaces wlan0
+```
+
+Start it with `sudo /etc/rc.d/wlan start`, or put `wlan` in `SERVICES` to connect at boot. If the cable and the WiFi are on the same network, use only one of them: replace `net` with `wlan`.
+
 ### zram
 
 With 512 MB of RAM and a slow SSD, compressed swap in RAM helps when building ports. [etc/rc.d/zram](etc/rc.d/zram) sets up 256 MB, using the limited zram interface of the 3.2 kernel:
@@ -135,8 +171,9 @@ Use this information to update [/etc/pkgmk.conf](etc/pkgmk.conf).
 
 ## Known issues
 
-- **No display driver:** the kernel builds the i.MX framebuffer, but nothing registers the device on this board. Selecting `IMX_HAVE_PLATFORM_IMX_FB` for `MACH_MX51_EFIKA_COMMON` in `arch/arm/mach-mx5/Kconfig` makes it compile, not load. Use the serial console or SSH.
+- **No image on HDMI, external USB ports or WiFi not detected, or `bash` failing at random with `xmalloc: cannot allocate`:** seen with `linux-efikamx` 3.2.23-1. Fixed in 3.2.23-3.
+- **`Failed to request Firmware`** when bringing up `wlan0`: see [WiFi firmware](#wifi-firmware).
 - **Kernel panic in `perf_pmu_register`** at boot: seen with a 3.2.23 build. The config in the overlay has `CONFIG_PERF_EVENTS` disabled.
 - **`disagrees about version of symbol`** when loading `m25p80` or `imx_sdma`: the modules in `/lib/modules` come from a different build than the running `uImage`. Install both from the same package.
-- **`dhcpcd` stops with `cannot get entropy for arc4random`:** seen with dhcpcd 10.2.2. The 3.2 kernel has no `getrandom()` and no seccomp. A static address in `/etc/rc.d/net` avoids dhcpcd.
+- **`dhcpcd` hangs, or stops with `cannot get entropy for arc4random`, `bpf_open: Protocol not available` or `if_addaddress: Invalid argument`:** the 3.2 kernel lacks several things that current versions expect. Use the `dhcpcd` port from the [overlay](#ports), 10.5.3-3 or later.
 - **`unable to open in-memory file: Function not implemented`** when setting the font and keymap: the kernel has no `memfd_create()`. The boot continues.

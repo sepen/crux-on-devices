@@ -1,0 +1,2 @@
+# Linux 3.2 asks udev for the firmware files, but eudev no longer loads them
+SUBSYSTEM=="firmware", ACTION=="add", RUN+="/lib/udev/firmware.sh"
