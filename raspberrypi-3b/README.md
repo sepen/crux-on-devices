@@ -90,7 +90,7 @@ $ curl -O https://resources.crux-arm.nu/files/distfiles/raspberrypi3/4.19.79-v8%
 ```
 ```
 $ sudo mount /dev/sdb2 /mnt
-$ sudo tar -C /mnt -xvf crux-arm-rootfs-3.6-aarch64-rpi3.tar.xz
+$ sudo tar -C /mnt -xvf crux-arm-3.7-aarch64-RC1-raspberrypi3.rootfs.tar.xz
 $ sudo tar -C /mnt/lib/modules -xvf 4.19.79-v8%2B-modules.tar.xz
 $ sudo umount /mnt
 ```
@@ -123,10 +123,11 @@ $ sudo swapon /var/swap
 
 ## Ports<a name="ports"></a>
 
-Download and install `raspberrypi3b-arm64` repository overlay
+Download and install [raspberrypi3-arm64](https://github.com/crux-arm/crux-ports-raspberrypi3-arm64) repository overlay. The `.httpup` file in the 3.7 branch still points to 3.6, so change it before updating
 ```
-$ sudo wget -P /etc/ports https://raw.githubusercontent.com/sepen/crux-ports-raspberrypi3b-arm64/3.7/raspberrypi3b-arm64.httpup
-$ sudo ports -u raspberrypi3b-arm64
+$ sudo wget -P /etc/ports https://raw.githubusercontent.com/crux-arm/crux-ports-raspberrypi3-arm64/3.7/raspberrypi3-arm64.httpup
+$ sudo sed -i 's|/3.6/|/3.7/|' /etc/ports/raspberrypi3-arm64.httpup
+$ sudo ports -u raspberrypi3-arm64
 ```
 
 I add also my repository to install some ports listed in this doc
