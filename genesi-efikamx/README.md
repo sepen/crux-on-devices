@@ -30,6 +30,7 @@ This device was a donation from Genesi to CRUX-ARM.
 - Ethernet: 10/100 Mbps, ASIX AX88772 connected over USB (`asix`)
 - WiFi: 802.11n, Ralink `13d3:3273` connected over USB (`rt2800usb`)
 - Video: HDMI, SII9022 transmitter (`imx-drm`, `siihdmi`)
+- Audio: SGTL5000 codec, output jack (`sgtl5000-audio`)
 - PMIC / RTC: MC13892
 - Bootloader: U-Boot 2009.01-2.0.6-efikamx in SPI NOR flash
 - Serial console: `ttymxc0`, 115200 8N1
@@ -63,11 +64,13 @@ Then install the [kernel](#kernel) and generate `boot.scr`. The `u-boot-tools` p
 # update-uboot /boot
 ```
 
-`boot.script` only sets `console=tty1`. Add the serial port to `bootargs` to follow the boot from there:
+The `boot.script` from the port only sets `console=tty1`. [The one on this device](boot/boot.script) also sends the boot messages to the serial port:
 
 ```
-setenv bootargs console=tty1 console=ttymxc0,115200 root=/dev/sda2 rootwait rw;
+setenv bootargs console=tty1 console=ttymxc0,115200 root=/dev/sda2 rootwait rw earlyprintk;
 ```
+
+Other configuration files from this device: [/etc/fstab](etc/fstab), [/etc/rc.conf](etc/rc.conf), [/etc/pkgmk.conf](etc/pkgmk.conf) and [/etc/prt-get.conf](etc/prt-get.conf).
 
 
 ## Kernel
@@ -94,7 +97,7 @@ $ sudo prt-get depinst gcc48-binutils linux-efikamx
 
 ### Serial login
 
-Add a getty on the serial port to `/etc/inittab`:
+To log in from the serial port too, add a getty to `/etc/inittab`:
 
 ```
 s0:12345:respawn:/sbin/agetty 115200 ttymxc0 vt100
@@ -131,10 +134,11 @@ With 512 MB of RAM and a slow SSD, compressed swap in RAM helps when building po
 $ sudo install -m 755 etc/rc.d/zram /etc/rc.d/zram
 ```
 
-Add it to `/etc/rc.conf`:
+Add it to `SERVICES` in [/etc/rc.conf](etc/rc.conf). `sysklogd` is not in the list because `SYSLOG` already starts it:
 
 ```
-SERVICES=(sysklogd zram lo net crond dropbear)
+SYSLOG=sysklogd
+SERVICES=(zram lo net crond dropbear alsa)
 ```
 
 
@@ -164,7 +168,7 @@ CFLAGS     -march=armv7-a -mabi=aapcs-linux -mfloat-abi=hard -mtune=cortex-a8 -m
 MAKEFLAGS  -j1
 ```
 
-Use this information to update [/etc/pkgmk.conf](etc/pkgmk.conf).
+The device uses a shorter set of these flags, see [/etc/pkgmk.conf](etc/pkgmk.conf).
 
 
 ## Known issues

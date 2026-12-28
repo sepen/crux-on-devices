@@ -20,7 +20,6 @@
 #   and avoid using very slow disk-based swap.
 #
 
-ZRAM_DEVICES=1
 ZRAM_SIZE=$((256 * 1024 * 1024))   # 256 MB total zram
 
 case "$1" in
@@ -46,7 +45,7 @@ case "$1" in
         # In kernel 3.2, zram lives in staging and exposes
         # only a minimal configuration interface.
         #
-        modprobe zram num_devices=$ZRAM_DEVICES
+        modprobe zram
 
         DEV=/dev/zram0
 
