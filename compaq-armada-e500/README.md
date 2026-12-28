@@ -122,7 +122,7 @@ Configure pkgbuild:
 
 Download and install crux-i686 overlay repository
 ```
-$ sudo wget -P /etc/ports https://raw.githubusercontent.com/sepen/crux-i686/3.5/crux-i686.httpup
+$ sudo wget -P /etc/ports https://raw.githubusercontent.com/sepen/crux-ports-i686/3.5/crux-i686.httpup
 $ sudo ports -u crux-i686
 ```
 
