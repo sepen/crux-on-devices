@@ -72,7 +72,16 @@ setenv bootargs console=tty1 console=ttymxc0,115200 root=/dev/sda2 rootwait rw;
 
 ## Kernel
 
-The device runs **3.2.23** from [genesi/linux-testing](https://github.com/genesi/linux-testing). Use the `linux-efikamx` port from the [overlay](#ports), which builds `uImage` and the modules.
+The device runs **3.2.23** from [sepen/linux-3.x-efikamx](https://github.com/sepen/linux-3.x-efikamx), a fork of [genesi/linux-testing](https://github.com/genesi/linux-testing) with these changes:
+
+- HDMI console, with the display drivers from Genesi's `ipukms-testing` branch ([PR 1](https://github.com/sepen/linux-3.x-efikamx/pull/1))
+- PIE programs such as `bash` no longer fail at random when they start ([PR 2](https://github.com/sepen/linux-3.x-efikamx/pull/2))
+- It builds with current versions of perl and the host tools ([PR 3](https://github.com/sepen/linux-3.x-efikamx/pull/3))
+- Onboard audio ([PR 4](https://github.com/sepen/linux-3.x-efikamx/pull/4))
+
+Use the `linux-efikamx` port from the [overlay](#ports), which builds `uImage` and the modules from the [v3.2.23-20261228.1](https://github.com/sepen/linux-3.x-efikamx/releases/tag/v3.2.23-20261228.1) release. Its config also enables the external USB ports (`CONFIG_USB_ULPI`), needed for a USB keyboard. Bluetooth is not enabled.
+
+Audio works through the output jack. Recording and headphone detection have not been tested, and there is no audio over HDMI. To keep the volume between boots, install `alsa-utils`, run `alsactl store` once and add `alsa` to `SERVICES` in `/etc/rc.conf`.
 
 This kernel is too old for the compiler in CRUX 3.8, so the overlay also has GCC 4.8 under `/usr/gcc48`. `prt-get` resolves the whole chain (`gcc48`, `gcc48-binutils`, `gcc48-libgmp`, `gcc48-libmpfr`, `gcc48-libmpc` and `u-boot-tools`):
 
@@ -91,23 +100,12 @@ Add a getty on the serial port to `/etc/inittab`:
 s0:12345:respawn:/sbin/agetty 115200 ttymxc0 vt100
 ```
 
-### Network interface name
+### Network and WiFi firmware
 
-Since eudev 3.2.15, USB network cards are renamed after their MAC address, so `eth0` becomes `enx...` and `/etc/rc.d/net` can't find it. Disable the rule to keep `eth0`:
+The `eudev-extras` port from the [overlay](#ports), a dependency of `linux-efikamx`, installs the udev rules that this kernel needs:
 
-```shell
-$ sudo ln -s /dev/null /etc/udev/rules.d/80-net-name-slot.rules
-```
-
-### WiFi firmware
-
-The WiFi card needs `rt2870.bin`, from the `linux-firmware` port. The 3.2 kernel asks udev to load it, but eudev no longer does that. [50-firmware.rules](etc/udev/rules.d/50-firmware.rules) and [firmware.sh](lib/udev/firmware.sh) load it instead:
-
-```shell
-$ sudo install -D -m 644 etc/udev/rules.d/50-firmware.rules /etc/udev/rules.d/50-firmware.rules
-$ sudo install -D -m 755 lib/udev/firmware.sh /lib/udev/firmware.sh
-$ sudo udevadm control --reload
-```
+- They load the WiFi firmware, because the 3.2 kernel asks udev for it and eudev no longer does that. The firmware itself, `rt2870.bin`, comes from the `linux-firmware` port, which you have to install.
+- They keep the names `eth0` and `wlan0`. Without them, eudev 3.2.15 renames USB network cards after their MAC address (`enx...`) and `/etc/rc.d/net` can't find `eth0`. To get the eudev names, add `net.ifnames=1` to the kernel command line.
 
 ### WiFi connection
 
@@ -172,7 +170,7 @@ Use this information to update [/etc/pkgmk.conf](etc/pkgmk.conf).
 ## Known issues
 
 - **No image on HDMI, external USB ports or WiFi not detected, or `bash` failing at random with `xmalloc: cannot allocate`:** seen with `linux-efikamx` 3.2.23-1. Fixed in 3.2.23-3.
-- **`Failed to request Firmware`** when bringing up `wlan0`: see [WiFi firmware](#wifi-firmware).
+- **`Failed to request Firmware`** when bringing up `wlan0`: install `eudev-extras` and `linux-firmware`, see [Network and WiFi firmware](#network-and-wifi-firmware).
 - **Kernel panic in `perf_pmu_register`** at boot: seen with a 3.2.23 build. The config in the overlay has `CONFIG_PERF_EVENTS` disabled.
 - **`disagrees about version of symbol`** when loading `m25p80` or `imx_sdma`: the modules in `/lib/modules` come from a different build than the running `uImage`. Install both from the same package.
 - **`dhcpcd` hangs, or stops with `cannot get entropy for arc4random`, `bpf_open: Protocol not available` or `if_addaddress: Invalid argument`:** the 3.2 kernel lacks several things that current versions expect. Use the `dhcpcd` port from the [overlay](#ports), 10.5.3-3 or later.
