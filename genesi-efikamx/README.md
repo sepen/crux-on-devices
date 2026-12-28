@@ -141,6 +141,25 @@ SYSLOG=sysklogd
 SERVICES=(zram lo net crond dropbear alsa)
 ```
 
+### syslogd at 100% CPU
+
+`syslogd` reads the kernel messages from `/dev/kmsg`, which can only be read since Linux 3.5. With this kernel every `read()` fails with `EINVAL` and syslogd retries forever, using all the CPU.
+
+Turn off kernel logging with `-K` in `/etc/rc.d/sysklogd`:
+
+```shell
+$ sudo sed -i 's/^OPTS=-ss$/OPTS="-ss -K"/' /etc/rc.d/sysklogd
+$ sudo /etc/rc.d/sysklogd restart
+```
+
+Kernel messages are still in `dmesg`. Not saving them to `/var/log` also means fewer writes to the small SSD.
+
+`pkgadd` replaces the files in `/etc/rc.d` on upgrades. To keep the change, add this at the end of `/etc/pkgadd.conf`:
+
+```
+UPGRADE ^etc/rc\.d/sysklogd$ NO
+```
+
 
 ## Ports
 
