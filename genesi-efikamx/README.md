@@ -30,7 +30,7 @@ This device was a donation from Genesi to CRUX-ARM.
 - Ethernet: 10/100 Mbps, ASIX AX88772 connected over USB (`asix`)
 - WiFi: 802.11n, Ralink `13d3:3273` connected over USB (`rt2800usb`)
 - Video: HDMI, SII9022 transmitter (`imx-drm`, `siihdmi`)
-- Audio: SGTL5000 codec, output jack (`sgtl5000-audio`)
+- Audio: SGTL5000 codec, internal speaker and output jack (`sgtl5000-audio`)
 - PMIC / RTC: MC13892
 - Bootloader: U-Boot 2009.01-2.0.6-efikamx in SPI NOR flash
 - Serial console: `ttymxc0`, 115200 8N1
@@ -59,7 +59,7 @@ Then install the [kernel](#kernel) and generate `boot.scr`. The `u-boot-tools` p
 
 ```shell
 # cd /boot
-# ln -sf uImage-3.2.23-efikamx uImage
+# ln -sf uImage-3.2.102-efikamx uImage
 # vi boot.script
 # update-uboot /boot
 ```
@@ -75,16 +75,17 @@ Other configuration files from this device: [/etc/fstab](etc/fstab), [/etc/rc.co
 
 ## Kernel
 
-The device runs **3.2.23** from [sepen/linux-3.x-efikamx](https://github.com/sepen/linux-3.x-efikamx), a fork of [genesi/linux-testing](https://github.com/genesi/linux-testing) with these changes:
+The device runs **3.2.102** from [sepen/linux-3.x-efikamx](https://github.com/sepen/linux-3.x-efikamx), a fork of [genesi/linux-testing](https://github.com/genesi/linux-testing) with these changes:
 
 - HDMI console, with the display drivers from Genesi's `ipukms-testing` branch ([PR 1](https://github.com/sepen/linux-3.x-efikamx/pull/1))
 - PIE programs such as `bash` no longer fail at random when they start ([PR 2](https://github.com/sepen/linux-3.x-efikamx/pull/2))
 - It builds with current versions of perl and the host tools ([PR 3](https://github.com/sepen/linux-3.x-efikamx/pull/3))
 - Onboard audio ([PR 4](https://github.com/sepen/linux-3.x-efikamx/pull/4))
+- The fixes of the last stable 3.2 kernel, from 3.2.23 to 3.2.102 ([PR 7](https://github.com/sepen/linux-3.x-efikamx/pull/7))
 
-Use the `linux-efikamx` port from the [overlay](#ports), which builds `uImage` and the modules from the [v3.2.23-20261228.1](https://github.com/sepen/linux-3.x-efikamx/releases/tag/v3.2.23-20261228.1) release. Its config also enables the external USB ports (`CONFIG_USB_ULPI`), needed for a USB keyboard. Bluetooth is not enabled.
+Use the `linux-efikamx` port from the [overlay](#ports), which builds `uImage` and the modules from the [v3.2.102-20261229](https://github.com/sepen/linux-3.x-efikamx/releases/tag/v3.2.102-20261229) release. Its config also enables the external USB ports (`CONFIG_USB_ULPI`), needed for a USB keyboard, and `CONFIG_HIDRAW`, needed for the Logitech Unifying receivers. Bluetooth is not enabled.
 
-Audio works through the output jack. Recording and headphone detection have not been tested, and there is no audio over HDMI. To keep the volume between boots, install `alsa-utils`, run `alsactl store` once and add `alsa` to `SERVICES` in `/etc/rc.conf`.
+The internal speaker and the headphone jack work. To keep the volume between boots, install `alsa-utils`, run `alsactl store` once and add `alsa` to `SERVICES` in `/etc/rc.conf`.
 
 This kernel is too old for the compiler in CRUX 3.8, so the overlay also has GCC 4.8 under `/usr/gcc48`. `prt-get` resolves the whole chain (`gcc48`, `gcc48-binutils`, `gcc48-libgmp`, `gcc48-libmpfr`, `gcc48-libmpc` and `u-boot-tools`):
 
