@@ -103,6 +103,28 @@ To log in from the serial port too, add a getty to `/etc/inittab`:
 s0:12345:respawn:/sbin/agetty 115200 ttymxc0 vt100
 ```
 
+### Locale
+
+Remove the `#` from the locales you want in `/etc/locale.gen`, for example `es_ES.UTF-8 UTF-8`, and generate them:
+
+```shell
+$ sudo locale-gen
+```
+
+Then set it in `/etc/rc.conf`:
+
+```
+LANG=es_ES.UTF-8
+```
+
+`/etc/rc` only passes `LANG` to the services it starts, not to the login sessions. Add this line to `/etc/profile` so that they use the same value:
+
+```shell
+export LANG=$(. /etc/rc.conf; echo "$LANG")
+```
+
+Log in again and check it with `echo $LANG`.
+
 ### Network and WiFi firmware
 
 The `eudev-extras` port from the [overlay](#ports), a dependency of `linux-efikamx`, installs the udev rules that this kernel needs:
@@ -159,6 +181,31 @@ Kernel messages are still in `dmesg`. Not saving them to `/var/log` also means f
 ```
 UPGRADE ^etc/rc\.d/sysklogd$ NO
 ```
+
+### Xorg
+
+Xorg works on the framebuffer (`fbdev`), without graphics acceleration. The `modesetting` driver doesn't work with this kernel. Install it with the `mesa` port from the [overlay](#ports), which doesn't need `llvm`:
+
+```shell
+$ sudo prt-get depinst xorg xorg-xf86-video-fbdev xorg-xf86-input-evdev xterm
+```
+
+Copy [10-efikamx.conf](etc/X11/xorg.conf.d/10-efikamx.conf). It selects `/dev/fb0` and uses `evdev` for the keyboard and the mouse, because the 3.2 kernel lacks some of the calls that `libinput` uses:
+
+```shell
+$ sudo install -D -m 644 etc/X11/xorg.conf.d/10-efikamx.conf /etc/X11/xorg.conf.d/10-efikamx.conf
+```
+
+The keyboard layout is Spanish. For another one, change `XkbLayout` in that file.
+
+Create `~/.xinitrc` with the program to start, here a terminal, and run `startx`:
+
+```shell
+#!/bin/sh
+exec xterm
+```
+
+Two errors in `/var/log/Xorg.0.log` are harmless: `FBIOPUTCMAP`, and `dbus-core: error connecting to system bus` when `dbus` is not running.
 
 
 ## Ports
