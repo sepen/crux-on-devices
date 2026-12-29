@@ -111,19 +111,13 @@ Remove the `#` from the locales you want in `/etc/locale.gen`, for example `es_E
 $ sudo locale-gen
 ```
 
-Then set it in `/etc/rc.conf`:
-
-```
-LANG=es_ES.UTF-8
-```
-
-`/etc/rc` only passes `LANG` to the services it starts, not to the login sessions. Add this line to `/etc/profile` so that they use the same value:
+Then add this line to `/etc/profile` and log in again:
 
 ```shell
-export LANG=$(. /etc/rc.conf; echo "$LANG")
+export LANG=es_ES.UTF-8
 ```
 
-Log in again and check it with `echo $LANG`.
+`LANG` in `/etc/rc.conf` is not enough, because `/etc/rc` only uses it while the system starts.
 
 ### Network and WiFi firmware
 
