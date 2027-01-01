@@ -5,7 +5,7 @@ The device runs **6.12.123** from [sepen/linux-6.x-efikamx](https://github.com/s
 
 ## Linux 6.12
 
-The [v6.12.123-20261230](https://github.com/sepen/linux-6.x-efikamx/releases/tag/v6.12.123-20261230) release is the stable kernel plus a device tree for the Smarttop, based on the one that Matt Sealey posted in 2012, and some driver changes for USB, Ethernet, the clock and HDMI.
+The [v6.12.123-20261231](https://github.com/sepen/linux-6.x-efikamx/releases/tag/v6.12.123-20261231) release is the stable kernel plus a device tree for the Smarttop, based on the one that Matt Sealey posted in 2012, and some driver changes for USB, Ethernet, the clock and HDMI.
 
 | Hardware | State |
 | :------- | :---- |
@@ -16,6 +16,8 @@ The [v6.12.123-20261230](https://github.com/sepen/linux-6.x-efikamx/releases/tag
 | Audio | speaker and headphone jack, recording not tested |
 | GPU (Z430) | `msm` driver, see [Xorg.md](Xorg.md#gpu) |
 | Bluetooth, HDMI audio | not supported |
+
+It also has modules for firewall and NAT (`nftables` and `iptables`), bonding, bridges, VLANs, WireGuard, TUN/TAP, FAT and exFAT. IPv6 is disabled, so use `table ip` in `nftables`, not `table inet`.
 
 ### Install
 
@@ -36,7 +38,7 @@ U-Boot knows nothing about device trees, so the port appends it to the kernel in
 $ sudo cp /boot/uImage-6.12.123-efikamx /boot/uImage.backup
 ```
 
-Only the GPU driver is a module, so the copy boots without anything else. See [U-Boot.md](U-Boot.md#boot-from-a-kernel-backup) for how to start it.
+Disk, USB and network drivers are built in, so the copy boots and connects without its modules. See [U-Boot.md](U-Boot.md#boot-from-a-kernel-backup) for how to start it.
 
 ### Messages that can be ignored
 

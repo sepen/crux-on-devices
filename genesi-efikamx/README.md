@@ -131,6 +131,22 @@ allowinterfaces wlan0
 
 Start it with `sudo /etc/rc.d/wlan start`, or put `wlan` in `SERVICES` to connect at boot. If the cable and the WiFi are on the same network, use only one of them: replace `net` with `wlan`.
 
+### Web server
+
+`nginx` serves static pages from `/var/www/html`, behind a firewall. Change the first `root` in `/etc/nginx/nginx.conf`:
+
+```
+root   /var/www/html;
+```
+
+The rules of the `nftables` port only let SSH in. Open the web ports in `/etc/nftables.nft`:
+
+```
+tcp dport { 22, 80, 443 } accept
+```
+
+Add `nftables` before `net`, and `nginx`, to `SERVICES` in [/etc/rc.conf](etc/rc.conf).
+
 ### zram
 
 With 512 MB of RAM and a slow SSD, compressed swap in RAM helps when building ports. [etc/rc.d/zram](etc/rc.d/zram) sets up 256 MB:
@@ -143,7 +159,7 @@ Add it to `SERVICES` in [/etc/rc.conf](etc/rc.conf). `sysklogd` is not in the li
 
 ```
 SYSLOG=sysklogd
-SERVICES=(zram lo net crond dropbear alsa)
+SERVICES=(zram lo nftables net crond dropbear nginx alsa)
 ```
 
 
