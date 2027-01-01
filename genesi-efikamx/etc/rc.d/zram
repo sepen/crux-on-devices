@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# /etc/rc.d/zram - zram swap for EfikaMX (kernel 3.2.x)
+# /etc/rc.d/zram - zram swap for EfikaMX
 #
 # Hardware:
 #   - EfikaMX
@@ -9,11 +9,10 @@
 #   - Slow internal ATA flash
 #
 # Kernel notes:
-#   - Kernel 3.2.x
-#   - zram is in drivers/staging
-#   - Limited sysfs interface
-#   - No compression statistics available
-#   - Compression algorithm is fixed (lzo)
+#   - Kernel 6.12.x
+#   - zram is built in, not a module
+#   - Compression algorithm is lzo-rle, the default
+#   - Statistics in /sys/block/zram0/mm_stat
 #
 # Purpose:
 #   Provide fast, compressed swap in RAM to reduce OOM conditions
@@ -24,7 +23,7 @@ ZRAM_SIZE=$((256 * 1024 * 1024))   # 256 MB total zram
 
 case "$1" in
     start)
-        echo "Starting zram swap for EfikaMX (kernel 3.2.x)..."
+        echo "Starting zram swap for EfikaMX..."
 
         #
         # VM tuning for low-memory systems
@@ -42,8 +41,7 @@ case "$1" in
 
         #
         # Load zram module
-        # In kernel 3.2, zram lives in staging and exposes
-        # only a minimal configuration interface.
+        # Does nothing when zram is built in.
         #
         modprobe zram
 
@@ -54,8 +52,6 @@ case "$1" in
 
         #
         # Configure zram size
-        # Compression algorithm cannot be selected in 3.2;
-        # lzo is used internally by default.
         #
         echo $ZRAM_SIZE > /sys/block/zram0/disksize
 
@@ -74,10 +70,10 @@ case "$1" in
         echo "Stopping zram swap..."
 
         #
-        # Disable swap and unload module
+        # Disable swap and free its memory
         #
         swapoff /dev/zram0 >/dev/null 2>&1
-        rmmod zram
+        echo 1 > /sys/block/zram0/reset
 
         echo "zram stopped."
         ;;
